@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS 14 · Dream Trip Blender — Two Tastes, One Creation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          animation: {
+            'blob': 'blob 9s infinite ease-in-out',
+            'blob-delayed': 'blob 11s infinite ease-in-out 3s',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-ring': 'pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+            'fade-slide': 'fadeSlide 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'modal-pop': 'modalPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            blob: {
+              '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+              '33%': { transform: 'translate(28px, -36px) scale(1.08)' },
+              '66%': { transform: 'translate(-22px, 24px) scale(0.94)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-7px)' },
+            },
+            pulseRing: {
+              '0%': { transform: 'scale(0.65)', opacity: '0.85' },
+              '80%, 100%': { transform: 'scale(2.5)', opacity: '0' },
+            },
+            fadeSlide: {
+              '0%': { opacity: '0', transform: 'translateY(14px) scale(0.985)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+            modalPop: {
+              '0%': { opacity: '0', transform: 'scale(0.94) translateY(16px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #f0fdfa 0%, #f8fafc 45%, #ecfdf5 100%);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 20px 50px -15px rgba(15, 118, 110, 0.12), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    .destination-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.25s ease;
+    }
+    .destination-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 34px -12px rgba(13, 148, 136, 0.24);
+    }
+
+    .pill-btn {
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .map-ping {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .flight-arc {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 14s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -180; }
+    }
+
+    .stagger-item {
+      opacity: 0;
+      animation: fadeSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Dark Obsidian Map Grid */
+    .dark-map-grid {
+      background-color: #05070a;
+      background-image:
+        linear-gradient(to right, rgba(45, 212, 191, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(45, 212, 191, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col relative selection:bg-teal-500 selection:text-white">
+
+  <!-- Ambient Floating Orbs -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-teal-300/30 rounded-full blur-3xl animate-blob"></div>
+    <div class="absolute top-1/3 -right-24 w-[28rem] h-[28rem] bg-emerald-300/25 rounded-full blur-3xl animate-blob-delayed"></div>
+    <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-cyan-300/25 rounded-full blur-3xl animate-blob"></div>
+  </div>
+
+  <!-- Hero Header -->
+  <header class="relative overflow-hidden bg-gradient-to-br from-teal-950 via-teal-900 to-emerald-950 text-white shadow-2xl">
+    <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#5eead4 1px, transparent 1px); background-size: 26px 26px;"></div>
+    <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-teal-400/20 blur-3xl animate-blob"></div>
+    <div class="absolute left-1/2 -bottom-24 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl animate-blob-delayed"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-11">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-2.5">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-teal-200 bg-white/10 border border-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>Domain 05 · The Blend</span>
+            <span>•</span>
+            <span>PS 14</span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-teal-100 to-emerald-200 bg-clip-text text-transparent">
+            Dream Trip Blender
+          </h1>
+          <p class="font-serif italic text-teal-100 text-xl sm:text-2xl">
+            One loves mountains, the other loves beaches. Find trips that make both happy.
+          </p>
+          <p class="text-teal-100/80 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Configure climate, budget, vibe, pace, and stay style for two travelers. Score 10 global destinations, craft a tailored itinerary, and lock in your finalized dark-mode world map.
+          </p>
+        </div>
+
+        <div class="flex flex-col items-start md:items-end gap-2 shrink-0">
+          <button onclick="randomizePreferences()" class="group relative inline-flex items-center gap-2.5 bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-teal-950 font-bold text-sm px-5 py-3.5 rounded-2xl shadow-lg shadow-teal-950/40 transition-all duration-300 hover:scale-105 active:scale-95">
+            <svg class="w-4 h-4 transition-transform duration-500 group-hover:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Surprise Duo Combo</span>
+          </button>
+          <span class="text-[11px] text-teal-200/75">Shuffle contrasting traveler personalities</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+
+    <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-8">
+      <!-- Step 1: Expanded Traveler Preference Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 items-stretch">
+
+        <!-- Traveler A Card -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-white to-teal-50/70 rounded-2xl p-5 sm:p-6 border border-teal-200/70 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white font-bold flex items-center justify-center shadow-md shadow-teal-500/25">
+                A
+              </div>
+              <div>
+                <h2 class="font-bold text-slate-900">Traveler A</h2>
+                <p class="text-xs text-slate-500">Customize 5 travel dimensions</p>
+              </div>
+            </div>
+            <span id="badgeA" class="text-xs font-semibold text-teal-800 bg-teal-100/80 px-3 py-1 rounded-full">⛰️ Mountains</span>
+          </div>
+
+          <!-- Climate A -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Terrain & Climate</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="group_tripA_climate">
+              <button type="button" data-val="mountains" onclick="setPref('tripA_climate', 'mountains')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">⛰️ Mountains</button>
+              <button type="button" data-val="beaches" onclick="setPref('tripA_climate', 'beaches')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🏖️ Beaches</button>
+              <button type="button" data-val="temperate" onclick="setPref('tripA_climate', 'temperate')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🌿 Mild City</button>
+              <button type="button" data-val="tropical" onclick="setPref('tripA_climate', 'tropical')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🌴 Jungle</button>
+            </div>
+          </div>
+
+          <!-- Budget A -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Daily Budget Tier</label>
+            <div class="grid grid-cols-3 gap-1.5" id="group_tripA_budget">
+              <button type="button" data-val="budget" onclick="setPref('tripA_budget', 'budget')" class="pill-btn py-2 px-2 rounded-xl text-[11px] font-semibold border text-center">🎒 $60/day</button>
+              <button type="button" data-val="mid" onclick="setPref('tripA_budget', 'mid')" class="pill-btn py-2 px-2 rounded-xl text-[11px] font-semibold border text-center">✨ $150/day</button>
+              <button type="button" data-val="luxury" onclick="setPref('tripA_budget', 'luxury')" class="pill-btn py-2 px-2 rounded-xl text-[11px] font-semibold border text-center">💎 $350/day</button>
+            </div>
+          </div>
+
+          <!-- Vibe A -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Primary Vibe</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="group_tripA_vibe">
+              <button type="button" data-val="adventure" onclick="setPref('tripA_vibe', 'adventure')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🥾 Adventure</button>
+              <button type="button" data-val="relax" onclick="setPref('tripA_vibe', 'relax')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🧘 Relax</button>
+              <button type="button" data-val="culture" onclick="setPref('tripA_vibe', 'culture')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🍜 Culture</button>
+              <button type="button" data-val="nightlife" onclick="setPref('tripA_vibe', 'nightlife')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🎶 Nightlife</button>
+            </div>
+          </div>
+
+          <!-- Pace & Stay A -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Travel Pace</label>
+              <div class="grid grid-cols-2 gap-1.5" id="group_tripA_pace">
+                <button type="button" data-val="slow" onclick="setPref('tripA_pace', 'slow')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🐢 Slow</button>
+                <button type="button" data-val="packed" onclick="setPref('tripA_pace', 'packed')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">⚡ Packed</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Stay Style</label>
+              <div class="grid grid-cols-2 gap-1.5" id="group_tripA_stay">
+                <button type="button" data-val="eco" onclick="setPref('tripA_stay', 'eco')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🏕️ Eco/Cabin</button>
+                <button type="button" data-val="boutique" onclick="setPref('tripA_stay', 'boutique')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🏨 Boutique</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Fusion Connector -->
+        <div class="lg:col-span-1 flex lg:flex-col items-center justify-center py-1">
+          <div class="h-px w-full lg:w-px lg:h-full bg-gradient-to-r lg:bg-gradient-to-b from-teal-200 via-emerald-400 to-teal-200 relative flex items-center justify-center">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-lg shadow-teal-600/30 flex items-center justify-center animate-float z-10 border-2 border-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Traveler B Card -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-white to-emerald-50/70 rounded-2xl p-5 sm:p-6 border border-emerald-200/70 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold flex items-center justify-center shadow-md shadow-emerald-500/25">
+                B
+              </div>
+              <div>
+                <h2 class="font-bold text-slate-900">Traveler B</h2>
+                <p class="text-xs text-slate-500">Customize 5 travel dimensions</p>
+              </div>
+            </div>
+            <span id="badgeB" class="text-xs font-semibold text-emerald-800 bg-emerald-100/80 px-3 py-1 rounded-full">🏖️ Beaches</span>
+          </div>
+
+          <!-- Climate B -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Terrain & Climate</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="group_tripB_climate">
+              <button type="button" data-val="mountains" onclick="setPref('tripB_climate', 'mountains')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">⛰️ Mountains</button>
+              <button type="button" data-val="beaches" onclick="setPref('tripB_climate', 'beaches')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🏖️ Beaches</button>
+              <button type="button" data-val="temperate" onclick="setPref('tripB_climate', 'temperate')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🌿 Mild City</button>
+              <button type="button" data-val="tropical" onclick="setPref('tripB_climate', 'tropical')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🌴 Jungle</button>
+            </div>
+          </div>
+
+          <!-- Budget B -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Daily Budget Tier</label>
+            <div class="grid grid-cols-3 gap-1.5" id="group_tripB_budget">
+              <button type="button" data-val="budget" onclick="setPref('tripB_budget', 'budget')" class="pill-btn py-2 px-2 rounded-xl text-[11px] font-semibold border text-center">🎒 $60/day</button>
+              <button type="button" data-val="mid" onclick="setPref('tripB_budget', 'mid')" class="pill-btn py-2 px-2 rounded-xl text-[11px] font-semibold border text-center">✨ $150/day</button>
+              <button type="button" data-val="luxury" onclick="setPref('tripB_budget', 'luxury')" class="pill-btn py-2 px-2 rounded-xl text-[11px] font-semibold border text-center">💎 $350/day</button>
+            </div>
+          </div>
+
+          <!-- Vibe B -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Primary Vibe</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="group_tripB_vibe">
+              <button type="button" data-val="adventure" onclick="setPref('tripB_vibe', 'adventure')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🥾 Adventure</button>
+              <button type="button" data-val="relax" onclick="setPref('tripB_vibe', 'relax')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🧘 Relax</button>
+              <button type="button" data-val="culture" onclick="setPref('tripB_vibe', 'culture')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🍜 Culture</button>
+              <button type="button" data-val="nightlife" onclick="setPref('tripB_vibe', 'nightlife')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🎶 Nightlife</button>
+            </div>
+          </div>
+
+          <!-- Pace & Stay B -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Travel Pace</label>
+              <div class="grid grid-cols-2 gap-1.5" id="group_tripB_pace">
+                <button type="button" data-val="slow" onclick="setPref('tripB_pace', 'slow')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🐢 Slow</button>
+                <button type="button" data-val="packed" onclick="setPref('tripB_pace', 'packed')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">⚡ Packed</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Stay Style</label>
+              <div class="grid grid-cols-2 gap-1.5" id="group_tripB_stay">
+                <button type="button" data-val="eco" onclick="setPref('tripB_stay', 'eco')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🏕️ Eco/Cabin</button>
+                <button type="button" data-val="boutique" onclick="setPref('tripB_stay', 'boutique')" class="pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border text-center">🏨 Boutique</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Top Ranked Destination Cards -->
+      <div class="pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Top Balanced Destination Matches (From 10 Global Spots)</h3>
+            <p class="text-xs text-slate-500">Select a destination to customize its itinerary, then click <strong class="text-slate-800">Finalise Destination</strong> to launch the Dark World Map</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Show Top 3 vs Top 6 Toggle -->
+            <button type="button" onclick="toggleShowCount()" id="showCountBtn" class="text-xs font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 px-3 py-1.5 rounded-xl transition">
+              Show Top 6
+            </button>
+
+            <!-- Duration Segmented Control -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+              <span class="text-xs font-medium text-slate-500 pl-2 pr-1">Days:</span>
+              <button type="button" onclick="setDuration(3)" id="dur-3" class="dur-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">3</button>
+              <button type="button" onclick="setDuration(5)" id="dur-5" class="dur-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">5</button>
+              <button type="button" onclick="setDuration(7)" id="dur-7" class="dur-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">7</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="tripMatches" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Step 3: Destination Preview & Finalise CTA -->
+      <div id="tripDetailCard" class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-teal-800/60"></div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- BLACK-THEME WORLD MAP MODAL WHEN DESTINATION IS FINALISED -->
+  <!-- ========================================================= -->
+  <div id="finalMapModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="animate-modal-pop w-full max-w-5xl bg-[#07090d] text-white rounded-3xl border border-teal-500/30 shadow-[0_0_80px_rgba(20,184,166,0.22)] overflow-hidden my-auto">
+
+      <!-- Top Modal Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-5 bg-gradient-to-r from-[#0b0f17] via-[#0d151c] to-[#0b0f17] border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Destination Finalised
+          </span>
+          <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white"></h2>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
+            <label for="originHub" class="text-[11px] text-slate-400">Departure Hub:</label>
+            <select id="originHub" onchange="renderFinalDarkMap()" class="bg-transparent text-xs font-bold text-teal-300 focus:outline-none cursor-pointer">
+              <option value="delhi" class="bg-slate-900">New Delhi (DEL)</option>
+              <option value="london" class="bg-slate-900">London (LHR)</option>
+              <option value="nyc" class="bg-slate-900">New York (JFK)</option>
+              <option value="tokyo" class="bg-slate-900">Tokyo (HND)</option>
+              <option value="sydney" class="bg-slate-900">Sydney (SYD)</option>
+            </select>
+          </div>
+
+          <button onclick="closeFinalMap()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition text-lg font-bold">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Black Theme Interactive World Map Canvas -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="relative rounded-2xl overflow-hidden border border-teal-500/25 dark-map-grid shadow-inner">
+          <!-- Telemetry HUD Overlay Top-Left -->
+          <div class="absolute top-3 left-3 z-10 bg-black/75 backdrop-blur-md border border-white/10 rounded-xl px-3.5 py-2 text-[11px] space-y-0.5">
+            <div class="text-slate-400 uppercase tracking-wider text-[10px]">Coordinates & Flight Vector</div>
+            <div id="modalCoordsText" class="font-mono font-bold text-teal-300"></div>
+          </div>
+
+          <!-- Legend Overlay Bottom-Left -->
+          <div class="absolute bottom-3 left-3 z-10 bg-black/75 backdrop-blur-md border border-white/10 rounded-xl px-3 py-1.5 flex items-center gap-4 text-[11px] text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Departure</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-400 inline-block"></span> Finalised Escape</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-500 inline-block"></span> Other Matches</span>
+          </div>
+
+          <!-- High-Contrast Dark World Map SVG -->
+          <svg id="darkWorldSvg" viewBox="0 0 1000 440" class="w-full h-64 sm:h-96 block"></svg>
+        </div>
+
+        <!-- Bottom Summary Strip inside Modal -->
+        <div id="modalSummaryStrip" class="grid grid-cols-1 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      tripA_climate: 'mountains',
+      tripA_budget: 'mid',
+      tripA_vibe: 'adventure',
+      tripA_pace: 'packed',
+      tripA_stay: 'eco',
+      tripB_climate: 'beaches',
+      tripB_budget: 'mid',
+      tripB_vibe: 'relax',
+      tripB_pace: 'slow',
+      tripB_stay: 'boutique',
+      days: 5,
+      showCount: 3,
+      selectedTripIndex: 0
+    };
+
+    const departureHubs = {
+      delhi:  { name: 'New Delhi', x: 695, y: 175, code: 'DEL' },
+      london: { name: 'London',    x: 472, y: 112, code: 'LHR' },
+      nyc:    { name: 'New York',  x: 278, y: 138, code: 'JFK' },
+      tokyo:  { name: 'Tokyo',     x: 862, y: 148, code: 'HND' },
+      sydney: { name: 'Sydney',    x: 892, y: 335, code: 'SYD' }
+    };
+
+    // Expanded 10 Global Destinations
+    const destinations = [
+      {
+        name: 'Mallorca, Spain',
+        region: 'Mediterranean Europe',
+        tags: ['mountains', 'beaches', 'relax', 'culture', 'slow', 'boutique'],
+        budget: 'mid',
+        dailyCost: 165,
+        latLon: '39.6953° N, 3.0176° E',
+        coords: { x: 488, y: 138 },
+        gradient: 'from-cyan-500 to-teal-600',
+        emoji: '🏝️⛰️',
+        pitch: 'Dramatic Tramuntana mountain villages paired with turquoise Mediterranean coves.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Blended Fusion', title: 'Coastal Arrival & Old Town Tapas', detail: 'Morning beach swim at Cala Deià + sunset stroll through Palma Cathedral quarter.' },
+          { day: 'Day 2', pick: 'Mountains & Adventure', title: 'Serra de Tramuntana Ridge Hike', detail: 'Guided mountain trail from Valldemossa + cliffside olive grove lunch.' },
+          { day: 'Day 3', pick: 'Beaches & Relax', title: 'Catamaran Sail & Hidden Coves', detail: 'Half-day sailing along limestone sea cliffs + beachfront seafood dinner.' }
+        ]
+      },
+      {
+        name: 'Kauai, Hawaii',
+        region: 'Pacific Islands',
+        tags: ['mountains', 'beaches', 'tropical', 'adventure', 'relax', 'eco', 'slow'],
+        budget: 'luxury',
+        dailyCost: 320,
+        latLon: '22.0964° N, 159.5261° W',
+        coords: { x: 105, y: 185 },
+        gradient: 'from-emerald-500 to-teal-700',
+        emoji: '🌋🌊',
+        pitch: 'Emerald Nā Pali mountain ridges dropping straight into golden surf beaches.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Beaches & Relax', title: 'Hanalei Bay Surf & Sunset', detail: 'Beginner surf lesson on calm bay waters + shave ice and beach lounging.' },
+          { day: 'Day 2', pick: 'Mountains & Adventure', title: 'Waimea Canyon & Ridge Trail', detail: 'Hike the "Grand Canyon of the Pacific" with panoramic misty peak views.' },
+          { day: 'Day 3', pick: 'Blended Fusion', title: 'Botanical Gardens & Coastal Kayak', detail: 'Paddle up Wailua River to secret waterfalls + beachfront spa evening.' }
+        ]
+      },
+      {
+        name: 'Da Nang & Hoi An, Vietnam',
+        region: 'Southeast Asia',
+        tags: ['beaches', 'mountains', 'tropical', 'culture', 'adventure', 'packed', 'boutique'],
+        budget: 'budget',
+        dailyCost: 65,
+        latLon: '16.0544° N, 108.2022° E',
+        coords: { x: 785, y: 202 },
+        gradient: 'from-amber-500 to-teal-600',
+        emoji: '🏮🏖️',
+        pitch: 'Marble Mountains and misty Hai Van Pass right next to palm-lined beaches and lantern streets.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Beaches & Relax', title: 'My Khe Beach & Marble Mountains', detail: 'Sunrise beach walk + exploring limestone cave pagodas with coastal views.' },
+          { day: 'Day 2', pick: 'Mountains & Adventure', title: 'Hai Van Pass Scenic Ride', detail: 'Winding mountain pass overlooking the South China Sea + fresh seafood lunch.' },
+          { day: 'Day 3', pick: 'Culture & Food', title: 'Hoi An Lantern Old Town', detail: 'Riverside street food tour, tailor shops, and twilight lantern boat ride.' }
+        ]
+      },
+      {
+        name: 'Cape Town, South Africa',
+        region: 'Southern Africa',
+        tags: ['mountains', 'beaches', 'adventure', 'culture', 'nightlife', 'packed', 'boutique'],
+        budget: 'mid',
+        dailyCost: 135,
+        latLon: '33.9249° S, 18.4241° E',
+        coords: { x: 538, y: 325 },
+        gradient: 'from-teal-600 to-indigo-700',
+        emoji: '🦁🏔️',
+        pitch: 'Table Mountain cableways and hikes minutes away from Atlantic beaches and penguin coves.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Mountains & Adventure', title: 'Table Mountain Summit & Waterfront', detail: 'Morning Platteklip Gorge hike (or cable car) + V&A Waterfront dining.' },
+          { day: 'Day 2', pick: 'Beaches & Relax', title: 'Cape Peninsula & Boulders Beach', detail: 'Chapman’s Peak coastal drive + beach time beside African penguins.' },
+          { day: 'Day 3', pick: 'Blended Fusion', title: 'Bo-Kaap Culture & Camps Bay Sunset', detail: 'Colorful neighborhood spice walk + sundowners facing the Twelve Apostles peaks.' }
+        ]
+      },
+      {
+        name: 'Kyoto & Lake Biwa, Japan',
+        region: 'East Asia',
+        tags: ['temperate', 'mountains', 'culture', 'relax', 'slow', 'boutique'],
+        budget: 'mid',
+        dailyCost: 155,
+        latLon: '35.0116° N, 135.7681° E',
+        coords: { x: 855, y: 150 },
+        gradient: 'from-rose-500 to-teal-700',
+        emoji: '⛩️🌸',
+        pitch: 'Forested mountain shrines blended with serene lakeside beaches and historic tea houses.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Culture & Nature', title: 'Arashiyama Bamboo & River', detail: 'Morning walk through mountain groves + traditional riverside kaiseki dinner.' },
+          { day: 'Day 2', pick: 'Beaches & Relax', title: 'Lake Biwa Lakeside Retreat', detail: '15-minute train to sandy freshwater beaches, cycling paths, and lakeside onsen.' },
+          { day: 'Day 3', pick: 'Mountains & Culture', title: 'Fushimi Inari & Tea Ceremony', detail: 'Hike thousand-torii mountain trails + quiet matcha ceremony in Gion.' }
+        ]
+      },
+      {
+        name: 'Bali (Ubud & Uluwatu), Indonesia',
+        region: 'Southeast Asia',
+        tags: ['tropical', 'beaches', 'relax', 'culture', 'nightlife', 'eco', 'boutique', 'slow'],
+        budget: 'budget',
+        dailyCost: 85,
+        latLon: '8.4095° S, 115.1889° E',
+        coords: { x: 805, y: 268 },
+        gradient: 'from-emerald-500 to-lime-600',
+        emoji: '🌴🏄',
+        pitch: 'Lush emerald jungle rice terraces in Ubud paired with cliffside surf beaches in Uluwatu.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Jungle & Wellness', title: 'Ubud Rice Terraces & Sound Bath', detail: 'Morning Tegallalang ridge walk + bamboo villa spa & organic café lunch.' },
+          { day: 'Day 2', pick: 'Mountains & Sunrise', title: 'Mount Batur Volcano Trek', detail: 'Pre-dawn volcanic summit trek with hot spring soak overlooking Lake Batur.' },
+          { day: 'Day 3', pick: 'Beaches & Sunset', title: 'Uluwatu Cliff Beaches & Fire Dance', detail: 'Afternoon swim at Padang Padang Beach + sunset Kecak dance & beach club.' }
+        ]
+      },
+      {
+        name: 'Costa Rica (Arenal & Tamarindo)',
+        region: 'Central America',
+        tags: ['tropical', 'mountains', 'beaches', 'adventure', 'eco', 'packed'],
+        budget: 'mid',
+        dailyCost: 145,
+        latLon: '10.4631° N, 84.7032° W',
+        coords: { x: 245, y: 222 },
+        gradient: 'from-green-600 to-teal-600',
+        emoji: '🦥🌋',
+        pitch: 'Cloud-forest volcano zip-lining and hot springs blended with Pacific surf towns.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Jungle & Adventure', title: 'Arenal Hanging Bridges & Zip-Line', detail: 'Canopy rainforest trek with volcano views + evening thermal mineral springs.' },
+          { day: 'Day 2', pick: 'Blended Fusion', title: 'Rio Celeste Waterfall to Pacific Coast', detail: 'Turquoise volcanic river hike in the morning, sunset drive to Tamarindo coast.' },
+          { day: 'Day 3', pick: 'Beaches & Relax', title: 'Catamaran Snorkel & Beach Bonfire', detail: 'Pacific cove snorkeling + laid-back beachfront tacos and live acoustic music.' }
+        ]
+      },
+      {
+        name: 'Amalfi Coast & Sorrento, Italy',
+        region: 'Southern Europe',
+        tags: ['mountains', 'beaches', 'culture', 'relax', 'slow', 'boutique'],
+        budget: 'luxury',
+        dailyCost: 290,
+        latLon: '40.6333° N, 14.6029° E',
+        coords: { x: 522, y: 136 },
+        gradient: 'from-sky-500 to-indigo-600',
+        emoji: '🍋⛵',
+        pitch: 'Vertical coastal mountain trails above pastel cliffside villages and Tyrrhenian beach clubs.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Mountains & Views', title: 'Path of the Gods Cliff Hike', detail: 'High-altitude coastal trail from Bomerano to Nocelle overlooking Positano.' },
+          { day: 'Day 2', pick: 'Beaches & Luxury', title: 'Private Capri Boat & Blue Grotto', detail: 'Swim off rocky coves, lemon grove lunch, and pebble-beach club lounging.' },
+          { day: 'Day 3', pick: 'Culture & Food', title: 'Ravello Gardens & Cooking Class', detail: 'Hilltop Villa Cimbrone gardens + handmade gnocchi and limoncello tasting.' }
+        ]
+      },
+      {
+        name: 'Queenstown & Milford, New Zealand',
+        region: 'Oceania',
+        tags: ['mountains', 'temperate', 'adventure', 'eco', 'packed'],
+        budget: 'luxury',
+        dailyCost: 260,
+        latLon: '45.0312° S, 168.6626° E',
+        coords: { x: 932, y: 358 },
+        gradient: 'from-teal-500 to-cyan-700',
+        emoji: '🏔️🚤',
+        pitch: 'Alpine peaks, lakeside beaches, and dramatic fjord cruises in the adventure capital of the world.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Mountains & Adventure', title: 'Ben Lomond Alpine Track & Skyline', detail: 'Panoramic Southern Alps hike + luge rides and lakeside sunset drinks.' },
+          { day: 'Day 2', pick: 'Blended Fusion', title: 'Milford Sound Fjord Cruise', detail: 'Scenic mountain pass drive + waterfall cruise through towering sea cliffs.' },
+          { day: 'Day 3', pick: 'Relax & Lakeside', title: 'Lake Wakatipu Beach & Onsen Pools', detail: 'Morning kayak on crystal-clear lake beaches + private cedar hot tubs.' }
+        ]
+      },
+      {
+        name: 'Rio de Janeiro & Ilha Grande, Brazil',
+        region: 'South America',
+        tags: ['tropical', 'mountains', 'beaches', 'nightlife', 'adventure', 'packed', 'eco'],
+        budget: 'mid',
+        dailyCost: 130,
+        latLon: '22.9068° S, 43.1729° W',
+        coords: { x: 358, y: 298 },
+        gradient: 'from-amber-500 to-emerald-600',
+        emoji: 'samba 🏖️⛰️',
+        pitch: 'Granite peaks rising straight out of Copacabana beaches, samba nightlife, and car-free island bays.',
+        itinerary: [
+          { day: 'Day 1', pick: 'Mountains & Beaches', title: 'Sugarloaf Hike & Ipanema Sunset', detail: 'Morro da Urca jungle trail + sunset applause on Ipanema Beach & Lapa samba.' },
+          { day: 'Day 2', pick: 'Jungle & Island', title: 'Ilha Grande Ferry & Lopes Mendes', detail: 'Boat to car-free island paradise + rainforest walk to powdery surf beach.' },
+          { day: 'Day 3', pick: 'Adventure & Culture', title: 'Tijuca Forest & Santa Teresa', detail: 'Waterfall hike inside the world’s largest urban rainforest + bohemian dinner.' }
+        ]
+      }
+    ];
+
+    let currentlyRanked = [];
+
+    function setPref(key, val) {
+      state[key] = val;
+      syncPillUI();
+      blendTrips();
+    }
+
+    function setDuration(days) {
+      state.days = days;
+      syncDurationUI();
+      blendTrips();
+    }
+
+    function toggleShowCount() {
+      state.showCount = state.showCount === 3 ? 6 : 3;
+      document.getElementById('showCountBtn').textContent = state.showCount === 3 ? 'Show Top 6' : 'Show Top 3';
+      blendTrips();
+    }
+
+    function randomizePreferences() {
+      const climates = ['mountains', 'beaches', 'temperate', 'tropical'];
+      const budgets = ['budget', 'mid', 'luxury'];
+      const vibes = ['adventure', 'relax', 'culture', 'nightlife'];
+      const paces = ['slow', 'packed'];
+      const stays = ['eco', 'boutique'];
+
+      state.tripA_climate = climates[Math.floor(Math.random() * climates.length)];
+      state.tripB_climate = climates.filter(c => c !== state.tripA_climate)[Math.floor(Math.random() * 3)];
+      state.tripA_budget = budgets[Math.floor(Math.random() * budgets.length)];
+      state.tripB_budget = budgets[Math.floor(Math.random() * budgets.length)];
+      state.tripA_vibe = vibes[Math.floor(Math.random() * vibes.length)];
+      state.tripB_vibe = vibes[Math.floor(Math.random() * vibes.length)];
+      state.tripA_pace = paces[Math.floor(Math.random() * paces.length)];
+      state.tripB_pace = paces[Math.floor(Math.random() * paces.length)];
+      state.tripA_stay = stays[Math.floor(Math.random() * stays.length)];
+      state.tripB_stay = stays[Math.floor(Math.random() * stays.length)];
+      state.selectedTripIndex = 0;
+
+      syncPillUI();
+      blendTrips();
+    }
+
+    function syncPillUI() {
+      const keys = [
+        'tripA_climate', 'tripA_budget', 'tripA_vibe', 'tripA_pace', 'tripA_stay',
+        'tripB_climate', 'tripB_budget', 'tripB_vibe', 'tripB_pace', 'tripB_stay'
+      ];
+      keys.forEach(key => {
+        const container = document.getElementById('group_' + key);
+        if (!container) return;
+        const isA = key.startsWith('tripA');
+        container.querySelectorAll('button').forEach(btn => {
+          const active = btn.dataset.val === state[key];
+          if (active) {
+            btn.className = `pill-btn py-2 px-1.5 rounded-xl text-[11px] font-bold border text-center shadow-sm ${
+              isA
+                ? 'bg-teal-700 text-white border-teal-700 shadow-teal-700/20'
+                : 'bg-emerald-700 text-white border-emerald-700 shadow-emerald-700/20'
+            }`;
+          } else {
+            btn.className = 'pill-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600 hover:border-teal-400 hover:text-slate-900 text-center';
+          }
+        });
+      });
+
+      const labelMap = {
+        mountains: '⛰️ Mountains',
+        beaches: '🏖️ Beaches',
+        temperate: '🌿 Mild City',
+        tropical: '🌴 Jungle'
+      };
+      document.getElementById('badgeA').textContent = labelMap[state.tripA_climate];
+      document.getElementById('badgeB').textContent = labelMap[state.tripB_climate];
+    }
+
+    function syncDurationUI() {
+      [3, 5, 7].forEach(d => {
+        const btn = document.getElementById('dur-' + d);
+        if (d === state.days) {
+          btn.className = 'dur-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white shadow-sm transition';
+        } else {
+          btn.className = 'dur-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+    }
+
+    function selectTrip(idx) {
+      state.selectedTripIndex = idx;
+      blendTrips();
+    }
+
+    function blendTrips() {
+      const scored = destinations.map(dest => {
+        let scoreA = 42;
+        let scoreB = 42;
+        if (dest.tags.includes(state.tripA_climate)) scoreA += 22;
+        if (dest.tags.includes(state.tripB_climate)) scoreB += 22;
+        if (dest.tags.includes(state.tripA_vibe)) scoreA += 14;
+        if (dest.tags.includes(state.tripB_vibe)) scoreB += 14;
+        if (dest.budget === state.tripA_budget) scoreA += 10;
+        if (dest.budget === state.tripB_budget) scoreB += 10;
+        if (dest.tags.includes(state.tripA_pace)) scoreA += 6;
+        if (dest.tags.includes(state.tripB_pace)) scoreB += 6;
+        if (dest.tags.includes(state.tripA_stay)) scoreA += 6;
+        if (dest.tags.includes(state.tripB_stay)) scoreB += 6;
+
+        const balanceScore = Math.round((scoreA + scoreB) / 2 - Math.abs(scoreA - scoreB) * 0.22);
+        return {
+          ...dest,
+          scoreA: Math.min(99, scoreA),
+          scoreB: Math.min(99, scoreB),
+          balanceScore: Math.min(99, balanceScore)
+        };
+      }).sort((x, y) => y.balanceScore - x.balanceScore);
+
+      currentlyRanked = scored.slice(0, state.showCount);
+      if (state.selectedTripIndex >= currentlyRanked.length) state.selectedTripIndex = 0;
+
+      document.getElementById('tripMatches').innerHTML = currentlyRanked.map((d, idx) => {
+        const active = idx === state.selectedTripIndex;
+        return `
+          <button onclick="selectTrip(${idx})" class="destination-card text-left rounded-2xl overflow-hidden border flex flex-col justify-between ${
+            active
+              ? 'border-teal-600 bg-white ring-4 ring-teal-500/15 shadow-xl'
+              : 'border-slate-200/90 bg-white/90 hover:border-teal-400'
+          }">
+            <div>
+              <div class="h-16 bg-gradient-to-r ${d.gradient} px-4 flex items-center justify-between text-white">
+                <span class="text-xl drop-shadow">${d.emoji.replace('samba ', '')}</span>
+                <span class="text-xs font-bold bg-black/25 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                  ${d.balanceScore}% Harmony
+                </span>
+              </div>
+
+              <div class="p-4 pb-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-slate-900 text-base">${d.name}</h4>
+                  <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">~$${d.dailyCost}/d</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${d.pitch}</p>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4 pt-2 space-y-2 border-t border-slate-100">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] font-semibold">
+                  <span class="text-teal-700">Traveler A</span>
+                  <span class="text-slate-700">${d.scoreA}%</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-teal-400 to-teal-600 rounded-full transition-all duration-700" style="width: ${d.scoreA}%"></div>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] font-semibold">
+                  <span class="text-emerald-700">Traveler B</span>
+                  <span class="text-slate-700">${d.scoreB}%</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full transition-all duration-700" style="width: ${d.scoreB}%"></div>
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      renderTripDetail(currentlyRanked[state.selectedTripIndex]);
+    }
+
+    function renderTripDetail(trip) {
+      const days = state.days;
+      const estTotal = trip.dailyCost * days * 2;
+      const perPerson = trip.dailyCost * days;
+
+      document.getElementById('tripDetailCard').innerHTML = `
+        <div class="pointer-events-none absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-teal-500/15 blur-3xl"></div>
+
+        <div class="relative space-y-6">
+          <!-- Header & Finalise Action -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-teal-300 font-semibold">
+                <span>${trip.emoji.replace('samba ', '')}</span>
+                <span>${trip.region}</span>
+                <span>•</span>
+                <span>${trip.balanceScore}% Mutual Harmony</span>
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">${trip.name}</h3>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-2 rounded-2xl text-right">
+                <div class="text-[10px] text-teal-200 uppercase tracking-wider">Est. ${days}-Day Duo Total</div>
+                <div class="text-lg font-bold text-white">
+                  $${estTotal.toLocaleString()}
+                  <span class="text-xs font-normal text-teal-200">($${perPerson.toLocaleString()}/ea)</span>
+                </div>
+              </div>
+
+              <!-- Finalise Destination Button -> Opens Black-Theme World Map -->
+              <button onclick="openFinalMap()" class="group inline-flex items-center gap-2.5 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 text-slate-950 font-extrabold text-sm px-5 py-3.5 rounded-2xl shadow-lg shadow-emerald-950/50 transition-all duration-300 hover:scale-105 active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Finalise Destination & Open Dark Map</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Itinerary + Cost Breakdown Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div class="lg:col-span-2 space-y-3.5">
+              ${trip.itinerary.map((item, idx) => `
+                <div class="stagger-item bg-white/[0.06] hover:bg-white/[0.1] transition-colors border border-white/10 rounded-2xl p-4 sm:p-5" style="animation-delay: ${idx * 100}ms">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-teal-300 tracking-wide">${item.day} · ${item.title}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-teal-500/30 to-emerald-500/30 border border-teal-400/30 text-teal-100 px-2.5 py-0.5 rounded-full">
+                      ${item.pick}
+                    </span>
+                  </div>
+                  <p class="text-sm text-teal-50/90 mt-2 leading-relaxed">${item.detail}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-teal-900/50 backdrop-blur-md border border-white/15 rounded-2xl p-5 space-y-4">
+              <div class="text-xs font-bold text-teal-200 uppercase tracking-wider">Budget Split (${days} Days · 2 People)</div>
+              <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between text-teal-100/85">
+                  <span>🏨 Stay & Lodging (45%)</span>
+                  <span class="font-semibold text-white">$${Math.round(estTotal * 0.45).toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between text-teal-100/85">
+                  <span>🍽️ Food & Dining (30%)</span>
+                  <span class="font-semibold text-white">$${Math.round(estTotal * 0.30).toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between text-teal-100/85">
+                  <span>🧭 Experiences & Transit (25%)</span>
+                  <span class="font-semibold text-white">$${Math.round(estTotal * 0.25).toLocaleString()}</span>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-white/10 text-xs text-teal-200/90 leading-relaxed">
+                Harmonizes <strong class="text-white">${trip.scoreA}%</strong> of Traveler A's preferences with <strong class="text-white">${trip.scoreB}%</strong> of Traveler B's preferences.
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       BLACK-THEME FINALISED WORLD MAP MODAL
+    ========================================================= */
+    function openFinalMap() {
+      document.getElementById('finalMapModal').classList.remove('hidden');
+      renderFinalDarkMap();
+    }
+
+    function closeFinalMap() {
+      document.getElementById('finalMapModal').classList.add('hidden');
+    }
+
+    function renderFinalDarkMap() {
+      const trip = currentlyRanked[state.selectedTripIndex];
+      const hubKey = document.getElementById('originHub').value;
+      const hub = departureHubs[hubKey];
+      const days = state.days;
+      const estTotal = trip.dailyCost * days * 2;
+
+      // Approximate great-circle distance in km
+      const dx = (trip.coords.x - hub.x) * 38;
+      const dy = (trip.coords.y - hub.y) * 38;
+      const distKm = Math.max(450, Math.round(Math.sqrt(dx * dx + dy * dy)));
+      const flightHrs = (distKm / 820 + 0.6).toFixed(1);
+
+      document.getElementById('modalTitle').textContent = `${trip.name} · Locked In`;
+      document.getElementById('modalCoordsText').textContent = `${hub.code} → ${trip.latLon} (~${distKm.toLocaleString()} km)`;
+
+      // Curved arc control point
+      const ctrlX = (hub.x + trip.coords.x) / 2;
+      const ctrlY = Math.min(hub.y, trip.coords.y) - 65;
+
+      // Plot all other destinations faintly + highlight finalized destination & departure hub
+      const otherPins = destinations
+        .filter(d => d.name !== trip.name)
+        .map(d => `
+          <g opacity="0.45">
+            <circle cx="${d.coords.x}" cy="${d.coords.y}" r="3" fill="#64748b" />
+            <text x="${d.coords.x + 6}" y="${d.coords.y + 3}" fill="#64748b" font-size="9" font-family="Inter, sans-serif">${d.name.split(',')[0]}</text>
+          </g>
+        `).join('');
+
+      document.getElementById('darkWorldSvg').innerHTML = `
+        <defs>
+          <radialGradient id="destGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fbbf24" />
+            <stop offset="100%" stop-color="#2dd4bf" />
+          </linearGradient>
+        </defs>
+
+        <!-- Latitude / Longitude Equator & Tropics -->
+        <line x1="0" y1="220" x2="1000" y2="220" stroke="#1e293b" stroke-dasharray="4 4" stroke-width="1" />
+        <line x1="500" y1="0" x2="500" y2="440" stroke="#1e293b" stroke-dasharray="4 4" stroke-width="1" />
+
+        <!-- Obsidian Black Continents with Neon Teal Rim -->
+        <g fill="#0e131b" stroke="#14b8a6" stroke-opacity="0.38" stroke-width="1.3">
+          <!-- North America -->
+          <path d="M95,75 L235,62 L305,115 L275,175 L238,215 L200,192 L145,165 L105,125 Z" />
+          <!-- South America -->
+          <path d="M265,232 L345,248 L382,305 L335,392 L292,385 L278,305 Z" />
+          <!-- Europe -->
+          <path d="M445,68 L555,58 L578,125 L535,148 L462,145 L448,110 Z" />
+          <!-- Africa -->
+          <path d="M452,162 L558,162 L598,238 L552,345 L505,342 L482,255 L442,215 Z" />
+          <!-- Asia -->
+          <path d="M582,65 L875,68 L905,168 L825,222 L725,228 L655,195 L585,152 Z" />
+          <!-- Indonesia / SE Asia Islands -->
+          <path d="M775,248 L845,255 L840,275 L770,268 Z" />
+          <!-- Australia & NZ -->
+          <path d="M805,292 L905,292 L912,358 L815,355 Z M925,352 L945,345 L940,372 L922,368 Z" />
+          <!-- Greenland -->
+          <path d="M335,32 L412,28 L398,68 L342,65 Z" />
+        </g>
+
+        <!-- Other Destinations -->
+        ${otherPins}
+
+        <!-- Animated Flight Arc -->
+        <path d="M ${hub.x} ${hub.y} Q ${ctrlX} ${ctrlY} ${trip.coords.x} ${trip.coords.y}"
+              fill="none" stroke="url(#routeGrad)" stroke-width="2.5" class="flight-arc" />
+
+        <!-- Departure Hub Pin -->
+        <circle cx="${hub.x}" cy="${hub.y}" r="5" fill="#fbbf24" stroke="#05070a" stroke-width="2" />
+        <text x="${hub.x - 14}" y="${hub.y - 10}" fill="#fde68a" font-size="11" font-family="Inter, sans-serif" font-weight="700">${hub.code}</text>
+
+        <!-- Finalised Destination Beacon -->
+        <circle cx="${trip.coords.x}" cy="${trip.coords.y}" r="36" fill="url(#destGlow)" />
+        <circle cx="${trip.coords.x}" cy="${trip.coords.y}" r="14" fill="#2dd4bf" class="map-ping" />
+        <circle cx="${trip.coords.x}" cy="${trip.coords.y}" r="6.5" fill="#5eead4" stroke="#05070a" stroke-width="2.5" />
+
+        <!-- Callout Tag on Dark Map -->
+        <g transform="translate(${Math.min(770, Math.max(20, trip.coords.x + 14))}, ${Math.max(28, trip.coords.y - 16)})">
+          <rect x="0" y="0" width="190" height="38" rx="8" fill="#090d14" stroke="#2dd4bf" stroke-opacity="0.6" stroke-width="1.2" />
+          <text x="10" y="16" fill="#ffffff" font-size="12" font-family="Inter, sans-serif" font-weight="700">${trip.name}</text>
+          <text x="10" y="30" fill="#5eead4" font-size="10" font-family="Inter, sans-serif" font-weight="600">${trip.balanceScore}% Harmony · $${estTotal.toLocaleString()}</text>
+        </g>
+      `;
+
+      document.getElementById('modalSummaryStrip').innerHTML = `
+        <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Blended Harmony</div>
+          <div class="text-lg font-extrabold text-teal-300 mt-0.5">${trip.balanceScore}% Match</div>
+          <div class="text-[11px] text-slate-400">A: ${trip.scoreA}% · B: ${trip.scoreB}%</div>
+        </div>
+        <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Est. Flight Distance</div>
+          <div class="text-lg font-extrabold text-white mt-0.5">${distKm.toLocaleString()} km</div>
+          <div class="text-[11px] text-slate-400">~${flightHrs} hrs from ${hub.name}</div>
+        </div>
+        <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Duration & Total Budget</div>
+          <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${days} Days · $${estTotal.toLocaleString()}</div>
+          <div class="text-[11px] text-slate-400">$${(trip.dailyCost * days).toLocaleString()} per traveler</div>
+        </div>
+        <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between">
+          <div class="text-[11px] text-slate-400">Shareable Trip Pass</div>
+          <button onclick="copyTripSummary()" id="copyPassBtn" class="mt-1.5 w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs py-2 px-3 rounded-xl transition">
+            Copy Finalised Plan
+          </button>
+        </div>
+      `;
+    }
+
+    function copyTripSummary() {
+      const trip = currentlyRanked[state.selectedTripIndex];
+      const days = state.days;
+      const estTotal = trip.dailyCost * days * 2;
+      const text = `🌍 Dream Trip Finalised: ${trip.name} (${days} Days)\n✨ Harmony Score: ${trip.balanceScore}% (Traveler A: ${trip.scoreA}%, Traveler B: ${trip.scoreB}%)\n💰 Estimated Duo Budget: $${estTotal.toLocaleString()}\n🗓️ Highlights:\n` +
+        trip.itinerary.map(i => `• ${i.day}: ${i.title}`).join('\n');
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copyPassBtn');
+      btn.textContent = '✓ Copied to Clipboard!';
+      setTimeout(() => { btn.textContent = 'Copy Finalised Plan'; }, 1800);
+    }
+
+    // Initialize UI
+    syncPillUI();
+    syncDurationUI();
+    blendTrips();
+  </script>
+</body>
+</html>
+
+
